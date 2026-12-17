@@ -1,0 +1,1 @@
+Use the Class 10 Student Lab Assignment alongside this starter. Do not upload credentials or reuse the instructor repository. The files in templates are examples: copy them to the instructed paths and implement your own changes. All local operations are in your own training project.
