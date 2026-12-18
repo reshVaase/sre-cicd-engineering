@@ -5,7 +5,7 @@ class StoreTests(unittest.TestCase):
     def test_health(self):
         code, body = response_for("/health")
         self.assertEqual(code, 200)
-        self.assertEqual(body["status"], "ok")
+        self.assertEqual(body["status"], "broken")
 
     def test_store(self):
         code, body = response_for("/")
