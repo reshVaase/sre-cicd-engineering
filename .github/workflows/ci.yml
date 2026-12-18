@@ -22,16 +22,13 @@ jobs:
         run: |
           docker run -d --name smoke -p 127.0.0.1:8080:8080 student-store:release
 
-          if ! curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8080/health; then
-            echo "=== Container status ==="
-            docker ps -a
-            echo "=== Container logs ==="
-            docker logs smoke
-            echo "=== Container details ==="
-            docker inspect smoke
-            docker rm -f smoke || true
-            exit 1
-          fi
+          sleep 2
+
+          echo "=== Test inside container ==="
+          docker exec smoke python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8080/health').read().decode())"
+
+          echo "=== Test from GitHub runner ==="
+          curl -v http://127.0.0.1:8080/health
 
           docker rm -f smoke
       - name: Prepare isolated Kubernetes cluster
