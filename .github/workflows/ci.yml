@@ -21,7 +21,18 @@ jobs:
       - name: Smoke test container
         run: |
           docker run -d --name smoke -p 127.0.0.1:8080:8080 student-store:release
-          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8080/health
+
+          if ! curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8080/health; then
+            echo "=== Container status ==="
+            docker ps -a
+            echo "=== Container logs ==="
+            docker logs smoke
+            echo "=== Container details ==="
+            docker inspect smoke
+            docker rm -f smoke || true
+            exit 1
+          fi
+
           docker rm -f smoke
       - name: Prepare isolated Kubernetes cluster
         run: |
