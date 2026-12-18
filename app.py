@@ -8,7 +8,7 @@ def response_for(path):
     if path == "/health":
         return 200, {"status": "ok", "version": VERSION}
     if path == "/":
-        return 200, {"service": "Student Store", "version": VERSION}
+        return 200, {"service": "Student Store", "version": VERSION, "release_note": "catalog update"}
     return 404, {"error": "not found"}
 
 class Handler(BaseHTTPRequestHandler):
