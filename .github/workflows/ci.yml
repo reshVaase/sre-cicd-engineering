@@ -1,0 +1,49 @@
+name: Store release validation
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Get source
+        uses: actions/checkout@v6
+      - name: Run unit tests
+        run: python3 -m unittest -v
+      - name: Build image
+        run: docker build -t student-store:release .
+      - name: Smoke test container
+        run: |
+          docker run -d --name smoke -p 127.0.0.1:8080:8080 student-store:release
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8080/health
+          docker rm -f smoke
+      - name: Prepare isolated Kubernetes cluster
+        run: |
+          if ! command -v kind >/dev/null; then
+            curl -fsSL https://kind.sigs.k8s.io/dl/v0.33.0/kind-linux-amd64 -o /tmp/kind
+            chmod +x /tmp/kind
+            sudo mv /tmp/kind /usr/local/bin/kind
+          fi
+          kubectl version --client
+          kind create cluster --name student-ci --wait 120s
+      - name: Deploy and verify
+        run: |
+          kind load docker-image student-store:release --name student-ci
+          kubectl create namespace store-ci
+          sed 's|image: student-store:1.0.0|image: student-store:release|' k8s/deployment.yaml | kubectl apply -n store-ci -f -
+          kubectl rollout status deployment/student-store -n store-ci --timeout=120s
+          kubectl get pods,svc -n store-ci
+          kubectl port-forward -n store-ci svc/student-store 8090:80 > /tmp/forward.log 2>&1 &
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8090/health
+      - name: Clean up cluster
+        if: always()
+        run: |
+          if command -v kind >/dev/null; then
+            kind delete cluster --name student-ci
+          fi
