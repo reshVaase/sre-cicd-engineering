@@ -44,7 +44,7 @@ jobs:
         run: |
           kind load docker-image student-store:release --name student-ci
           kubectl create namespace store-ci
-          sed 's|image: student-store:1.0.0|image: student-store:release|' k8s/deployment.yaml | kubectl apply -n store-ci -f -
+          sed 's|image: student-store:2.0.0|image: student-store:release|' k8s/deployment.yaml | kubectl apply -n store-ci -f -
           kubectl rollout status deployment/student-store -n store-ci --timeout=120s
           kubectl get pods,svc -n store-ci
           kubectl port-forward -n store-ci svc/student-store 8090:80 > /tmp/forward.log 2>&1 &
