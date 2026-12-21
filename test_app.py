@@ -10,7 +10,7 @@ class StoreTests(unittest.TestCase):
     def test_store(self):
         code, body = response_for("/")
         self.assertEqual(code, 200)
-        self.assertEqual(body["service"], "Student Store")
+        self.assertEqual(body["service"], "Student Store", "release_note": "catalog update")
 
     def test_missing(self):
         code, _ = response_for("/missing")
