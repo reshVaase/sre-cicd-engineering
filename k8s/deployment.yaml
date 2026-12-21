@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: store
-          image: student-store:1.0.0
+          image: student-store:2.0.0
           imagePullPolicy: Never
           ports:
             - containerPort: 8080
